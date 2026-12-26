@@ -188,6 +188,6 @@ bash verify.sh smoke-picker.mjs   # 选择模型、手机布局
 ## 10. 已知限制
 
 - 数据目录还没有纳入每日备份。
-- 首页入口尚未合入 Alfred 主线，重新生成首页前要先合入 `portal.patch` 的改动。
+- 首页入口和 nginx 路由已在 Alfred 仓库的 `main` 分支。从更早的分支生成首页或发布 nginx，会丢掉入口和路由。
 - 模型列表目前只登记了 `gpt-6.3-astra`。增加模型时改 `chatgpt.patch.yml`，并先确认订阅可用。
 - 真实模型对话、凭据自动续期和真实额度，截至本版还没有验收。

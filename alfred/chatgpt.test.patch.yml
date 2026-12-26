@@ -1,0 +1,4 @@
+# Tests only: read quota from the local fixture instead of ChatGPT.
+- id: alfred-chatgpt
+  config:
+    usageUrl: http://127.0.0.1:28834/

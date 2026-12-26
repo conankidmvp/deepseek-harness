@@ -1,0 +1,10 @@
+--- a/web/home.html
++++ b/web/home.html
+@@ -23,6 +23,7 @@
+       <a class="card" data-service="files" data-status="files" href="/files/" hidden><strong>共享文件</strong><small>家庭网盘与文件分享</small></a>
+       <a class="card" data-service="ledger" data-status="ledger" href="/ledger/" hidden><strong>账务分析</strong><small>收支流水与统计报表</small></a>
+       <a class="card" data-admin data-status="openclaw" href="/openclaw/" hidden><strong>小龙虾</strong><small>个人助手与自动化</small></a>
++      <a class="card" data-admin href="https://alfred.example.com/admin/dsh/" target="_blank" rel="noopener" hidden><strong>DeepSeek Harness</strong><small>智能体、插件与自动化任务</small></a>
+       <a class="card" data-admin data-status="opencode" href="https://opencode.alfred.example.com/" target="_blank" rel="noopener" hidden><strong>OpenCode</strong><small>AI 编程 · 新窗口打开</small></a>
+       <a class="card" href="/account/"><strong>我的账号</strong><small>密码、昵称、头像与登录设备</small></a>
+     </section>

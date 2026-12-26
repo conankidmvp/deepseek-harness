@@ -1,0 +1,1 @@
+{"name":"alfred-dsh","private":true,"type":"module","dependencies":{"@alfred/dsh-chatgpt":"file:plugin","@deepseek-ai/dsh":"0.4.0-alpha.1","ws":"8.23.4"}}

@@ -1,0 +1,11 @@
+# Loaded by bridge.mjs through --patch. Owner choices stay in the profile's own cordis.patch.yml.
+- insert:
+    - id: alfred-chatgpt-route
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: openai-codex
+        displayName: ChatGPT 订阅
+        models:
+          - id: gpt-6.3-astra
+    - id: alfred-chatgpt
+      name: '@alfred/dsh-chatgpt'

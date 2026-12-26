@@ -1,0 +1,5 @@
+{
+ "contract":"1.1.0","id":"dsh","title":"DeepSeek Harness",
+ "description":"智能体工作台 · 仅所有者","order":35,
+ "mode":"link","url":"https://alfred.example.com/admin/dsh/","backup":"independent"
+}

@@ -55,11 +55,11 @@ flowchart LR
 
 ### 4.1 登录
 
-使用 OpenAI 的设备代码登录，由 Harness 的 `authorization` 服务执行：
+使用 pi-ai 的 OpenAI 设备代码登录，验证成功后才替换当前凭据：
 
 1. 页面请求 `?action=login`，插件取得网址和验证码。
 2. 所有者在自己的浏览器里确认，最长等待 15 分钟。
-3. 凭据写入 `.dsh/.credentials.yaml`（权限 0600），记录名 `llm-pi-ai/openai-codex`。
+3. 凭据写入 `.dsh/.credentials.yaml`（权限 0600）。当前账户使用 `llm-pi-ai/openai-codex`，备用账户使用 `alfred-chatgpt/account-<id>`。切换时先保存原账户，再替换当前记录。账户按用户与工作区区分。
 4. 如果默认模型仍是 `deepseek-official`，改为 `openai-codex / gpt-6.3-astra`，推理强度 `medium`。
 
 额度读取前，如果凭据将在 1 分钟内过期，插件会先续期。续期使用 Harness 凭据库的锁，避免和模型请求同时续期。
@@ -77,11 +77,13 @@ flowchart LR
 
 | 请求 | 作用 |
 |---|---|
-| `GET` | 返回登录状态、模型、额度、登录进度 |
+| `GET` | 返回登录状态、模型、当前额度、登录进度和各账户的标识、邮箱（如有）、套餐、额度与选中状态 |
 | `GET ?refresh` | 同上，并尽量重新读取额度 |
 | `POST ?action=login` | 开始登录 |
 | `POST ?action=cancel` | 取消登录 |
-| `POST ?action=logout` | 删除凭据 |
+| `POST ?action=activate&id=<id>` | 切换到指定账户 |
+| `POST ?action=forget&id=<id>` | 移除指定备用账户 |
+| `POST ?action=logout&id=<id>` | 退出当前账户，其他账户保留 |
 
 `POST` 必须带 `Content-Type: application/json`。返回内容不含任何令牌。
 
@@ -107,7 +109,7 @@ flowchart LR
 | 端口 | 用途 |
 |---|---|
 | 28831 | 线上 bridge |
-| 28832 | 测试用登录服务 |
+| 28836 | 测试用登录服务 |
 | 28833 | 测试用 nginx |
 | 28834 | 测试用额度接口 |
 | 28835 | 测试用 bridge |
@@ -122,13 +124,13 @@ npm ci --workspaces=false
 export PLAYWRIGHT_CORE=/绝对路径/playwright-core
 export CHROME=/绝对路径/chrome-headless-shell
 bash verify.sh smoke.mjs          # 访问控制、页面和 WebSocket
-bash verify.sh smoke-chatgpt.mjs  # 额度、登录、取消、退出
+bash verify.sh smoke-chatgpt.mjs  # 双账户额度、切换、移除、登录、取消、退出
 bash verify.sh smoke-picker.mjs   # 选择模型、手机布局
 ```
 
 每套测试最后显示 `PASS` 才算通过。
 
-- 测试使用假凭据和 `/private/tmp/alfred-dsh-test`，每次运行都会清空该目录，不接触线上数据。
+- 测试使用假凭据和仓库下的 `.tmp-files/alfred-test/home`，每次运行都会清空该目录，不接触线上数据。
 - `smoke-chatgpt.mjs` 会向 OpenAI 真实申请一个验证码，然后取消。
 - 测试不发送模型请求。真实对话按 PRD 第 5 节人工验收。
 

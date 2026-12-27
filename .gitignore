@@ -1,3 +1,4 @@
+/.tmp-files/
 CLAUDE.local.md
 .env
 apps/desktop/.env.windows

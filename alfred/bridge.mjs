@@ -46,7 +46,7 @@ async function identity(req){
  const name=local?'test_session':'__Secure-alfred_session'
  const c=(req.headers.cookie||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(name+'='))
  if(c.length!==1||!/^[\w-]{43}$/.test(c[0].slice(name.length+1)))return 401
- const r=await fetch('http://127.0.0.1:'+(local?28832:18791)+'/identity/v1/me',{headers:{cookie:c[0],'X-Original-Host':origin.host},signal:AbortSignal.timeout(3000),redirect:'error'})
+ const r=await fetch('http://127.0.0.1:'+(local?28836:18791)+'/identity/v1/me',{headers:{cookie:c[0],'X-Original-Host':origin.host},signal:AbortSignal.timeout(3000),redirect:'error'})
  if(!r.ok)return 403
  const user=await r.json()
  return user.role==='admin'&&user.uid===cfg.owner_uid?200:403

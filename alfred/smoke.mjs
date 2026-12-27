@@ -2,7 +2,7 @@ import http from 'node:http'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE)
-const auth=http.createServer((req,res)=>res.end(JSON.stringify({uid:req.headers.cookie.endsWith('a')?'fixture':'other',role:'admin'}))).listen(28832,'127.0.0.1')
+const auth=http.createServer((req,res)=>res.end(JSON.stringify({uid:req.headers.cookie.endsWith('a')?'fixture':'other',role:'admin'}))).listen(28836,'127.0.0.1')
 const browser=await chromium.launch({executablePath:process.env.CHROME})
 const url='http://127.0.0.1:28833/admin/dsh/'
 try{

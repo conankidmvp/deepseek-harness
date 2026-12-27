@@ -4,10 +4,10 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE)
-const auth=http.createServer((q,r)=>r.end(JSON.stringify({uid:q.headers.cookie.endsWith('a')?'fixture':'other',role:'admin'}))).listen(28832,'127.0.0.1')
+const auth=http.createServer((q,r)=>r.end(JSON.stringify({uid:q.headers.cookie.endsWith('a')?'fixture':'other',role:'admin'}))).listen(28836,'127.0.0.1')
 const home=JSON.parse(readFileSync('.state/test.json')).state
 let seen=0
-const usage=http.createServer((q,r)=>{seen++;assert.equal(q.headers.authorization,'Bearer fake-access');const now=Math.floor(Date.now()/1000);r.end(JSON.stringify({plan_type:'plus',rate_limit:{allowed:true,limit_reached:false,primary_window:{used_percent:18,limit_window_seconds:18000,reset_at:now+7200},secondary_window:{used_percent:75,limit_window_seconds:604800,reset_at:now+300000}}}))}).listen(28834,'127.0.0.1')
+const usage=http.createServer((q,r)=>{seen++;assert.match(q.headers.authorization,/^Bearer fake-(access|second)$/);const now=Math.floor(Date.now()/1000);r.end(JSON.stringify({plan_type:'plus',rate_limit:{allowed:true,limit_reached:false,primary_window:{used_percent:q.headers.authorization.endsWith('second')?60:18,limit_window_seconds:18000,reset_at:now+7200},secondary_window:{used_percent:75,limit_window_seconds:604800,reset_at:now+300000}}}))}).listen(28834,'127.0.0.1')
 const url='http://127.0.0.1:28833/admin/dsh/',api=url+'api/alfred/chatgpt',cookie='test_session='+'a'.repeat(43)
 const browser=await chromium.launch({executablePath:process.env.CHROME})
 try{
@@ -25,6 +25,19 @@ try{
   const b=p.locator('[role=dialog]:visible').getByRole('button').last();if(await b.count())await b.click().catch(()=>{});await p.waitForTimeout(800)}
  await chip.click({timeout:5000});await p.waitForTimeout(800);console.log((await p.locator('.alq-panel').innerText()).replace(/\n+/g,' | '))
  await p.screenshot({path:'.state/chatgpt-quota.png'})
+ const button=re=>p.locator('.alq-panel').getByRole('button',{name:re})
+ assert.equal(await p.locator('.alq-account').count(),2)
+ const active=JSON.parse(text).accounts.find(a=>a.active)
+ const action=query=>fetch(api+'?action='+query,{method:'POST',headers:{cookie,'content-type':'application/json',origin:new URL(url).origin}})
+ assert.equal((await action('forget&id='+active.id)).status,409)
+ for(const remaining of [40,82]){
+  await button(/^(切换|Switch)$/).click()
+  await p.locator('.alq-chip:visible').first().filter({hasText:remaining+'%'}).waitFor({timeout:5000})
+  assert.equal((await (await fetch(api,{headers:{cookie}})).json()).quota.windows[0].remaining,remaining)
+ }
+ await button(/^(移除|Remove)$/).click();await button(/确认移除|Remove\?/).click()
+ await p.locator('.alq-account').nth(1).waitFor({state:'detached'})
+ assert.ok(!readFileSync(home+'/.dsh/.credentials.yaml','utf8').includes('fake-second'))
  await p.getByText(/退出登录|Sign out/).click();await p.getByText(/确认退出|Sign out\?/).click();await p.waitForTimeout(800)
  assert.ok(!readFileSync(home+'/.dsh/.credentials.yaml','utf8').includes('fake-access'))
  await p.locator('.alq-panel').getByText(/登录 ChatGPT|Sign in to ChatGPT/).last().click();await p.waitForTimeout(5000)

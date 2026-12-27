@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {createRequire} from 'node:module'
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE)
 const home=JSON.parse(readFileSync('.state/test.json')).state
-const auth=http.createServer((q,r)=>r.end(JSON.stringify({uid:'fixture',role:'admin'}))).listen(28832,'127.0.0.1')
+const auth=http.createServer((q,r)=>r.end(JSON.stringify({uid:'fixture',role:'admin'}))).listen(28836,'127.0.0.1')
 const url='http://127.0.0.1:28833/admin/dsh/',browser=await chromium.launch({executablePath:process.env.CHROME})
 try{for(const width of [1280,390]){
  const c=await browser.newContext({viewport:{width,height:800},locale:'zh-CN'});await c.addCookies([{name:'test_session',value:'a'.repeat(43),url}])

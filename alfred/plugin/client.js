@@ -67,14 +67,32 @@ function Quota({compact}){
  const w=s.quota?.windows,label=!s.signedIn?T.signin:w?'GPT '+w.map(x=>span(x.seconds)+' '+Math.round(x.remaining)+'%').join(' · '):'GPT —'
  const toggle=()=>{const r=root.current.getBoundingClientRect(),up=r.top>innerHeight/2;const offset=up?innerHeight-r.top+6:r.bottom+6;setPos({'--alq-left':r.left+'px',[up?'bottom':'top']:offset,'--alq-offset':offset+'px'});if(!open)load(true);setOpen(!open)}
  const close=()=>{setOpen(false);root.current.querySelector('.alq-chip').focus()}
- return jsxs('div',{ref:root,className:'alq'+(compact?' alq-compact':''),children:[jsx('button',{type:'button',className:'alq-chip '+(w?tone(Math.min(...w.map(x=>x.remaining))):''),'aria-expanded':open,title:T.title,onClick:toggle,children:label}),open&&jsx('div',{className:'alq-pop',style:pos,children:jsx(Panel,{s,onClose:close})})]})
+ return jsxs('div',{ref:root,className:'alq'+(compact?' alq-compact':''),children:[jsx('button',{type:'button',className:'alq-chip '+(w?tone(Math.min(...w.map(x=>x.remaining))):''),'aria-expanded':open,title:T.title,onClick:toggle,children:compact?label:[jsx('span',{children:'GPT'},'g'),...[18000,604800].map(n=>{const v=w?.find(x=>x.seconds===n);return jsx('span',{children:v?Math.round(v.remaining)+'%':!s.signedIn&&n===18000?'登录':'—'},n)})]}),open&&jsx('div',{className:'alq-pop',style:pos,children:jsx(Panel,{s,onClose:close})})]})
+}
+const rows=window.__alfredMiniRows??=new Map()
+function Mini({wide}){
+ const [,update]=useState(0)
+ useEffect(()=>{const sync=()=>update(n=>n+1);window.addEventListener('alfred-mini-change',sync);sync();return()=>window.removeEventListener('alfred-mini-change',sync)},[])
+ if(wide===false)return null
+ return jsxs('section',{className:'ami',children:[
+ jsxs('div',{className:'ami-head',children:[jsx('span',{children:zh?'剩余额度':'Remaining'}),jsx('span',{children:'5h'}),jsx('span',{children:'7d'})]}),
+ jsx(Quota,{}),...Array.from(rows,([id,View])=>jsx(View,{},id))]})
 }
 module.exports.inject=['slots']
 module.exports.apply=ctx=>{
- ctx.slots.inject('sidebar.footer.action',()=>ctx.slots.register({name:'sidebar.footer.action',id:'alfred-chatgpt',order:-20},()=>jsx(Quota,{})))
+ ctx.slots.inject('sidebar.footer.action',()=>ctx.slots.register({name:'sidebar.footer.action',id:'alfred-chatgpt',order:-20},props=>jsx(Mini,{wide:props?.wide})))
  ctx.slots.inject('conversation.session.header.utilities',()=>ctx.slots.register({name:'conversation.session.header.utilities',id:'alfred-chatgpt',order:-20},()=>jsx(Quota,{compact:true})))
 }
 return module.exports},meta:()=>({stylesheets:{'client.css':{text:()=>`
+.ami{flex:1 1 0;min-width:0;margin:4px 6px;padding:4px;border:1px solid #8883;border-radius:10px;background:#8881;color:var(--dsw-alias-label-primary);container-type:inline-size}
+.ami .alq{display:flex;width:100%}
+.ami .ami-head,.ami button.alq-chip{box-sizing:border-box;display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr) 25% 25%;align-items:center;text-align:right;padding:4px 7px;line-height:19px;font-size:12px;color:inherit;font-variant-numeric:tabular-nums}
+.ami .ami-head{font-size:11px;color:var(--dsw-alias-label-secondary);padding-block:1px}
+.ami :is(.ami-head,.alq-chip)>span:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ami button.alq-chip span:first-child{font-weight:550}
+.ami button.alq-chip:hover{background:#8882}
+@container (max-width:175px){.ami button.alq-chip,.ami .ami-head{font-size:11px;padding-inline:2px}}
+@container (max-width:139px){.ami .ami-head{display:none}.ami button.alq-chip{grid-template-columns:1fr 1fr;text-align:center}.ami button.alq-chip span:first-child{grid-column:1/-1;text-align:center}}
 .alq{display:inline-flex;min-width:0}.alq-compact{display:none}
 .alq-chip{border:0;background:transparent;border-radius:var(--dsw-radius-sm,6px);padding:3px 8px;font:inherit;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap}
 .alq-chip:hover,.alq-chip[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover)}

@@ -19,7 +19,7 @@ symlinkSync(fileURLToPath(new URL('plugin',import.meta.url)),link)
 const child=spawn(fileURLToPath(new URL('node_modules/.bin/dsh',import.meta.url)),
  ['web',...[fileURLToPath(new URL('chatgpt.patch.yml',import.meta.url)),...(local&&cfg.patch?[resolve(cfg.patch)]:[])].flatMap(f=>['--patch',f]),
   '--no-open','--host',host,'--port','0','--trusted-host',origin.host],
- {cwd:home,env:{HOME:home,DSH_HOME:home+'/.dsh',PATH:'/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',LANG:'en_US.UTF-8'},stdio:['ignore','pipe','pipe']})
+ {cwd:home,env:{HOME:home,DSH_HOME:home+'/.dsh',PATH:home+'/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',LANG:'en_US.UTF-8'},stdio:['ignore','pipe','pipe']})
 let cookie,port
 function upstream(path,headers,method='GET'){
  return http.request({host,port,path,headers,method,agent:false})
@@ -66,6 +66,7 @@ async function handle(req,out,head){
   if(path.startsWith('//')||new URL(path,origin).searchParams.has('token'))return deny(400)
   const headers={host:origin.host,cookie}
   for(const k of ['accept','content-type','content-length','range','origin','user-agent','accept-language','sec-websocket-key','sec-websocket-version','sec-websocket-protocol','sec-websocket-extensions'])if(h[k])headers[k]=h[k]
+  if(path==='/_dsh/7acc1e50-a45c-445f-a9b0-56ac61c5a07f/quota'&&h['x-quota-view']==='1')headers['x-quota-view']='1'
   if(ws)Object.assign(headers,{upgrade:'websocket',connection:'Upgrade'})
   const proxy=upstream(path,headers,req.method)
   proxy.on('error',()=>out.headersSent?out.destroy():deny(502))
